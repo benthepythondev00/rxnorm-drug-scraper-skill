@@ -1,0 +1,42 @@
+{
+  "actor": "benthepythondev/rxnorm-drug-scraper",
+  "actor_id": "q4MqsHNneBacsjR5r",
+  "name": "rxnorm-drug-scraper",
+  "title": "RxNorm Drug Scraper - Normalized Medicine Names",
+  "description": "Search RxNorm drugs and export normalized RxCUIs, names, synonyms, term types and terminology identifiers.",
+  "categories": [
+    "BUSINESS",
+    "AUTOMATION",
+    "OTHER"
+  ],
+  "store_url": "https://apify.com/benthepythondev/rxnorm-drug-scraper",
+  "markdown_url": "https://apify.com/benthepythondev/rxnorm-drug-scraper.md",
+  "mcp_url": "https://mcp.apify.com/?tools=benthepythondev/rxnorm-drug-scraper",
+  "pricing_events": [
+    {
+      "event": "apify-actor-start",
+      "title": "Actor Start",
+      "prices_usd": {
+        "FREE": 5e-05,
+        "BRONZE": 4.5e-05,
+        "SILVER": 4.25e-05,
+        "GOLD": 4e-05
+      }
+    },
+    {
+      "event": "apify-default-dataset-item",
+      "title": "result",
+      "prices_usd": {
+        "FREE": 0.002,
+        "BRONZE": 0.0018,
+        "SILVER": 0.0017,
+        "GOLD": 0.0016
+      }
+    }
+  ],
+  "stats": {
+    "total_runs": 134,
+    "total_users": 2
+  },
+  "generated_from": "https://api.apify.com/v2/acts/benthepythondev~rxnorm-drug-scraper"
+}

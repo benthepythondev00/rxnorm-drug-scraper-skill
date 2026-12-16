@@ -1,0 +1,39 @@
+# RxNorm Drug Scraper Agent Skill
+
+> Portable SKILL.md skill for normalized medicine names, RxCUIs, synonyms and term types from the NLM RxNorm API through the RxNorm Drug Scraper Apify Actor, with a standard-library CLI, local filters and exact cost caps.
+
+## Install
+
+- Command: `npx skills add benthepythondev00/rxnorm-drug-scraper-skill --skill rxnorm-drug-scraper -y`
+- Skill file: https://raw.githubusercontent.com/benthepythondev00/rxnorm-drug-scraper-skill/main/skills/rxnorm-drug-scraper/SKILL.md
+- Live Actor: https://apify.com/benthepythondev/rxnorm-drug-scraper
+- MCP endpoint: https://mcp.apify.com/?tools=benthepythondev/rxnorm-drug-scraper
+
+## What it does
+
+- Inputs: `query` (drug name, ingredient or brand name; default aspirin), `maxResults` (1 to 1000, default 3)
+- Returns one JSON row per RxNorm clinical drug concept: `rxcui`, `name`, `synonym`, `term_type`, `language`, `suppress`, `umls_cui`, `source`, `scraped_at`
+- Source endpoint: `https://rxnav.nlm.nih.gov/REST/drugs.json?name={query}` (public, no NLM or RxNav key)
+- Ordering: `maxResults` slices the upstream `conceptGroup` list from the start. The default 3 `aspirin` rows on 2026-12-16 were 1 BPCK and 2 GPCK packs, not tablets; the full 164-row response was 1 BPCK, 6 GPCK, 46 SBD and 111 SCD.
+- Query behavior: normalized concept-name lookup, not fuzzy search. Case-insensitive (`ASPIRIN` works), but strength and dose-form phrases often return zero rows (`aspirin 325 MG Oral Tablet`, `aspirin 81 MG Oral Tablet`, `metformin 500 MG`, `81 mg aspirin`, `advil 200 MG` and `albuterol sulfate` all returned 0 on 2026-12-16). `aspirin 81 MG` (7 rows), `aspirin 325 MG` (30 rows), `aspirin oral tablet` (14 rows) and `metformin hydrochloride` (134 rows) did return rows.
+- The 1000 row cap truncates larger queries; `aspirin` with `maxResults: 1000` returned all 164 available rows and charged 164 result events. There is no pagination.
+- `umls_cui` was `null` on all 1,216 sampled rows (164 `aspirin` rows plus 1,052 rows from ten other queries) because upstream `umlscui` was empty. Use `rxcui` as the concept identifier.
+- `synonym` can be `null` (GPCK concepts `904664` and `904668` in the `aspirin` run). `language` was `ENG` and `suppress` was `N` on every sampled row.
+- Term types observed: `BPCK`, `GPCK`, `SBD`, `SCD` only. No ingredients, brand names, dose forms, NDCs or historical concepts.
+- Zero matching rows fail the run with `RxNorm returned no matching records. Check the input filters and try again.` and still bill the start event. Invalid `maxResults` 0 or 1001 returns HTTP 400 `invalid-input` before a run starts. Empty input `{}` runs schema defaults.
+- Bundled CLI: `skills/rxnorm-drug-scraper/scripts/query_rxnorm_drugs.py` (standard library only, `--dry-run`, `--term-type`, `--rxcui`, `--name-contains`, `--require-synonym`, `--sort`)
+- Pricing: `$0.002` per row saved plus `$0.00005` Actor Start on the Apify Free plan at 512 MB (`$2.00` per 1,000 results); paid plans pay `$0.0018` (Bronze), `$0.0017` (Silver) and `$0.0016` (Gold) per row, with start events of `$0.000045`, `$0.0000425` and `$0.00004`. Worst-case Free plan cap is `maxResults * $0.002 + $0.00005` (`$0.00605` for 3 rows, `$2.00005` for 1,000); cap each run with `maxTotalChargeUsd`.
+
+## Reference
+
+- Actor inputs: https://raw.githubusercontent.com/benthepythondev00/rxnorm-drug-scraper-skill/main/skills/rxnorm-drug-scraper/references/actor-inputs.md
+- Output fields: https://raw.githubusercontent.com/benthepythondev00/rxnorm-drug-scraper-skill/main/skills/rxnorm-drug-scraper/references/output-fields.md
+- RxNorm API notes: https://raw.githubusercontent.com/benthepythondev00/rxnorm-drug-scraper-skill/main/skills/rxnorm-drug-scraper/references/rxnorm-api.md
+- Real sample row: https://raw.githubusercontent.com/benthepythondev00/rxnorm-drug-scraper-skill/main/skills/rxnorm-drug-scraper/examples/real-sample-output.json
+- Repository: https://github.com/benthepythondev00/rxnorm-drug-scraper-skill
+
+## Attribution and rights
+
+Built by Ben (benthepythondev on Apify): https://apify.com/benthepythondev
+
+This product uses publicly available data courtesy of the U.S. National Library of Medicine (NLM), National Institutes of Health, Department of Health and Human Services; NLM is not responsible for the product and does not endorse or recommend this or any other product. RxNorm normalized names and RxCUIs are public domain NLM data; full RxNorm releases require a free UMLS license.
